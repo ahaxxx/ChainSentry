@@ -87,6 +87,11 @@ export class FlowTreeItem extends vscode.TreeItem {
     }
     tooltip.isTrusted = true;
     this.tooltip = tooltip;
+    this.command = {
+      command: "patchflow.showFlowDetail",
+      title: localize("查看 Flow 详情", "View Flow Detail"),
+      arguments: [flow],
+    };
   }
 }
 

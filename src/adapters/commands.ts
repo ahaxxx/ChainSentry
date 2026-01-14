@@ -8,7 +8,7 @@ import {
   formatErrorMessage,
 } from "../context";
 import { FlowPathNode } from "../flows/types";
-import { FlowNoteCommandPayload } from "../views/flowReview/types";
+import { FlowNoteCommandPayload, FlowWithNote } from "../views/flowReview/types";
 import {
   WorkflowStepCommandPayload,
   PatchflowTreeProvider,
@@ -26,6 +26,7 @@ import {
   performAnalyzeFlows,
 } from "../services/pipeline/steps";
 import { ensureOutputChannel, getOutputChannel } from "../utils/output";
+import { FlowDetailPanel } from "../webview/flowDetailPanel";
 
 const BRAND_NAME = "ChainSentry";
 const LOG_PREFIX = `[${BRAND_NAME}]`;
@@ -35,6 +36,16 @@ let riskTreeProviderInstance: FlowReviewTreeProvider | undefined;
 
 export function attachTreeProvider(provider: PatchflowTreeProvider): void {
   treeProviderInstance = provider;
+}
+
+export function showFlowDetailCommand(flow?: FlowWithNote): void {
+  if (!flow) {
+    vscode.window.showWarningMessage(
+      localize("无法展示 Flow 详情：缺少数据。", "Cannot show flow detail: missing data."),
+    );
+    return;
+  }
+  FlowDetailPanel.show(flow);
 }
 
 export function attachRiskTreeProvider(
