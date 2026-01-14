@@ -24,7 +24,7 @@ import {
 const BRAND_NAME = "ChainSentry";
 const LOG_PREFIX = `[${BRAND_NAME}]`;
 
-const FLOW_LLM_REQUEST_TIMEOUT_MS = 180_000;
+const DEFAULT_FLOW_LLM_REQUEST_TIMEOUT_MS = 180_000;
 
 const FLOW_DECISION_FALLBACK = {
   hasVulnerability: false,
@@ -191,9 +191,11 @@ async function callFlowLlm(args: {
   client: OpenAI;
   model: string;
   prompt: string;
+  requestTimeoutMs: number;
 }): Promise<string> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FLOW_LLM_REQUEST_TIMEOUT_MS);
+  const timeoutMs = Math.max(5_000, Math.floor(args.requestTimeoutMs));
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await args.client.chat.completions.create(
       {
@@ -212,7 +214,7 @@ async function callFlowLlm(args: {
     return content;
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {
-      const seconds = Math.round(FLOW_LLM_REQUEST_TIMEOUT_MS / 1000);
+      const seconds = Math.round(timeoutMs / 1000);
       throw new Error(
         localizeWithParams(
           "Flow LLM 请求超时（超过 {seconds} 秒）",
@@ -248,6 +250,7 @@ async function analyzeSingleFlow(args: {
   index: number;
   client: OpenAI;
   model: string;
+  requestTimeoutMs: number;
 }): Promise<FlowAnalysisResult> {
   const flowId = ensureFlowId(args.flow, args.index);
   const promptPayload = buildFlowPromptPayload(args.flow);
@@ -256,6 +259,7 @@ async function analyzeSingleFlow(args: {
     client: args.client,
     model: args.model,
     prompt: fssPrompt,
+    requestTimeoutMs: args.requestTimeoutMs,
   });
   const fss = parseFlowSemanticSignature(rawFss);
 
@@ -264,6 +268,7 @@ async function analyzeSingleFlow(args: {
     client: args.client,
     model: args.model,
     prompt: schemaPrompt,
+    requestTimeoutMs: args.requestTimeoutMs,
   });
   let schema = "Unknown";
   try {
@@ -280,6 +285,7 @@ async function analyzeSingleFlow(args: {
     client: args.client,
     model: args.model,
     prompt: decisionPrompt,
+    requestTimeoutMs: args.requestTimeoutMs,
   });
   const decision = parseFlowDecision(rawDecision);
   const summary = summarizeFlowDecision(decision);
@@ -300,6 +306,7 @@ export async function runFlowAnalysis(args: {
   client: OpenAI;
   maxConcurrency: number;
   maxRetries: number;
+  requestTimeoutMs?: number;
 }): Promise<void> {
   const channel = ensureOutputChannel();
   const fileContent = await fs.readFile(args.inputPath, "utf-8");
@@ -335,6 +342,13 @@ export async function runFlowAnalysis(args: {
 
   const concurrency = Math.max(1, Math.floor(args.maxConcurrency));
   const maxRetries = Math.max(1, Math.floor(args.maxRetries));
+  const requestTimeoutMs =
+    Math.max(
+      5_000,
+      Math.floor(
+        args.requestTimeoutMs ?? DEFAULT_FLOW_LLM_REQUEST_TIMEOUT_MS,
+      ),
+    );
   channel.appendLine(
     `${LOG_PREFIX} ${localizeWithParams(
       "Flow 分析：总计 {total}，并发={concurrency}，最大重试={maxRetries}",
@@ -372,6 +386,7 @@ export async function runFlowAnalysis(args: {
                 index: current,
                 client: args.client,
                 model: args.model,
+                requestTimeoutMs,
               });
               results[current] = {
                 ...flow,

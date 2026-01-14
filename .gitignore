@@ -23,3 +23,6 @@ pnpm-debug.log*
 *.log
 .DS_Store
 Thumbs.db
+
+# Internal references
+ARCHITECTURE_NOTES.md

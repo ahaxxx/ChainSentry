@@ -179,6 +179,11 @@
           "default": 3,
           "description": "Retry attempts per flow when LLM calls fail."
         },
+        "patchflow.flowAnalysisRequestTimeoutMs": {
+          "type": "number",
+          "default": 180000,
+          "description": "Maximum duration in milliseconds before a flow analysis LLM request is aborted."
+        },
         "patchflow.outputRoot": {
           "type": "string",
           "default": "patchflow_artifacts",
@@ -198,6 +203,16 @@
           "type": "number",
           "default": 30,
           "description": "Maximum number of concurrent LLM requests when labeling methods."
+        },
+        "patchflow.labelMaxRetries": {
+          "type": "number",
+          "default": 3,
+          "description": "Retry attempts per method when labeling fails or times out."
+        },
+        "patchflow.labelRequestTimeoutMs": {
+          "type": "number",
+          "default": 60000,
+          "description": "Maximum duration in milliseconds before a method labeling request is aborted."
         },
         "patchflow.labelMockMode": {
           "type": "boolean",
