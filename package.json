@@ -1,0 +1,236 @@
+{
+  "name": "chainsentry-tools",
+  "displayName": "ChainSentry",
+  "description": "ChainSentry: VS Code co-pilot for Joern CPG pipelines & flow review.",
+  "version": "0.0.1",
+  "publisher": "patchflow",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": ["*"],
+  "contributes": {
+    "commands": [
+      {
+        "command": "patchflow.generateCpg",
+        "title": "ChainSentry: Generate CPG",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.exportApi",
+        "title": "ChainSentry: Export API JSON",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.cleanApi",
+        "title": "ChainSentry: Clean API JSON",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.generateQueries",
+        "title": "ChainSentry: Generate Joern Queries",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.extractFlows",
+        "title": "ChainSentry: Extract Data Flows",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.editFlowNote",
+        "title": "ChainSentry: Edit Flow Review Note",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.previewPathNodes",
+        "title": "ChainSentry: Preview Path Nodes",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.cleanFlows",
+        "title": "ChainSentry: Clean Flow JSON",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.analyzeFlows",
+        "title": "ChainSentry: Analyze Clean Flows",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.runFullPipeline",
+        "title": "ChainSentry: Run Full Pipeline",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.labelMethods",
+        "title": "ChainSentry: Label Methods",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.openSettings",
+        "title": "ChainSentry: Open Settings",
+        "category": "ChainSentry"
+      },
+      {
+        "command": "patchflow.showOutput",
+        "title": "ChainSentry: Show Output",
+        "category": "ChainSentry"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "patchflow",
+          "title": "ChainSentry",
+          "icon": "resources/patchflow.svg"
+        }
+      ]
+    },
+    "views": {
+      "patchflow": [
+        {
+          "id": "patchflowOverview",
+          "name": "ChainSentry Ops",
+          "icon": "resources/sidebar.svg"
+        },
+        {
+          "id": "patchflowConfig",
+          "name": "LLM Config",
+          "type": "webview",
+          "icon": "resources/config.svg"
+        },
+        {
+          "id": "patchflowRiskReview",
+          "name": "Risk Review",
+          "icon": "resources/review.svg"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Patchflow",
+      "properties": {
+        "patchflow.locale": {
+          "type": "string",
+          "enum": ["auto", "zh", "en"],
+          "default": "auto",
+          "markdownDescription": "Preferred language for ChainSentry UI (auto-detect, Chinese, English)."
+        },
+        "patchflow.joernBinary": {
+          "type": "string",
+          "default": "joern-parse",
+          "description": "Path to the joern executable (joern-parse) already installed on your system."
+        },
+        "patchflow.joernCli": {
+          "type": "string",
+          "default": "joern",
+          "description": "Path to the joern CLI (used for running --script commands such as export_api.sc)."
+        },
+        "patchflow.pythonBinary": {
+          "type": "string",
+          "default": "python3",
+          "description": "Python interpreter used to run scripts like clean_api_json.py."
+        },
+        "patchflow.defaultOutputDir": {
+          "type": "string",
+          "default": "patchflow_artifacts/cpg",
+          "description": "Relative or absolute directory for storing generated CPG archives. Defaults under patchflow_artifacts."
+        },
+        "patchflow.defaultApiOutputDir": {
+          "type": "string",
+          "default": "patchflow_artifacts/api_json",
+          "description": "Relative or absolute directory for storing exported API JSON files."
+        },
+        "patchflow.labelOutputDir": {
+          "type": "string",
+          "default": "patchflow_artifacts/labels",
+          "description": "Relative or absolute directory for storing labeled API JSON files."
+        },
+        "patchflow.queryOutputDir": {
+          "type": "string",
+          "default": "patchflow_artifacts/queries",
+          "description": "Relative or absolute directory for storing generated Joern query scripts."
+        },
+        "patchflow.queryTemplatePath": {
+          "type": "string",
+          "default": "queries/TEMPLATE.sc",
+          "description": "Relative or absolute path to the Joern query template used for generation."
+        },
+        "patchflow.flowOutputDir": {
+          "type": "string",
+          "default": "patchflow_artifacts/flows",
+          "description": "Relative or absolute directory for storing flow extraction JSON outputs."
+        },
+        "patchflow.flowAnalysisOutputDir": {
+          "type": "string",
+          "default": "patchflow_artifacts/flow_label",
+          "description": "Relative or absolute directory for storing LLM flow analysis results."
+        },
+        "patchflow.flowAnalysisMaxConcurrency": {
+          "type": "number",
+          "default": 10,
+          "description": "Maximum concurrent LLM requests when analyzing flows."
+        },
+        "patchflow.flowAnalysisMaxRetries": {
+          "type": "number",
+          "default": 3,
+          "description": "Retry attempts per flow when LLM calls fail."
+        },
+        "patchflow.outputRoot": {
+          "type": "string",
+          "default": "patchflow_artifacts",
+          "description": "Root folder (relative or absolute) where all ChainSentry intermediate artifacts are written."
+        },
+        "patchflow.labelApiBase": {
+          "type": "string",
+          "default": "https://openrouter.ai/api/v1",
+          "description": "Default base URL for the LLM classification API."
+        },
+        "patchflow.labelApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Default API key for the LLM classification API."
+        },
+        "patchflow.labelMaxConcurrency": {
+          "type": "number",
+          "default": 30,
+          "description": "Maximum number of concurrent LLM requests when labeling methods."
+        },
+        "patchflow.labelMockMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable deterministic mock outputs for the labeling command (no API calls)."
+        },
+        "patchflow.joernArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Additional CLI args appended to joern-parse. Each entry should represent one CLI argument."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "openai": "^4.20.1",
+    "undici": "^5.28.4"
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "package": "vsce package",
+    "test": "echo \"No tests configured\""
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.85.0",
+    "eslint": "^8.57.0",
+    "typescript": "^5.4.2"
+  }
+}

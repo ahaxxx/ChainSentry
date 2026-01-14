@@ -1,0 +1,25 @@
+# Node dependencies & builds
+node_modules/
+dist/
+
+# Generated artifacts
+patchflow_artifacts/
+patchflow_副本/
+
+# VS Code extension/dev outputs
+.vscode-test/
+out/
+*.vsix
+
+# Python cache
+**/__pycache__/
+*.py[cod]
+
+# Logs & misc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
