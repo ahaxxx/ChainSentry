@@ -33,6 +33,15 @@ export type WorkspaceContext = {
   paths: ProjectPaths;
 };
 
+export const CONFIG_SECTION = "chainsentry";
+const LEGACY_CONFIG_SECTION = "patchflow";
+
+type InspectValue<T> = {
+  workspaceFolderValue?: T;
+  workspaceValue?: T;
+  globalValue?: T;
+};
+
 const STORAGE_KEYS = {
   apiBase: "patchflow.label.apiBaseStored",
   apiKey: "patchflow.label.apiKeyStored",
@@ -52,6 +61,47 @@ export function getExtensionContext():
   | vscode.ExtensionContext
   | undefined {
   return extensionContext;
+}
+
+function hasUserValue<T>(inspect: InspectValue<T> | undefined): boolean {
+  if (!inspect) {
+    return false;
+  }
+  return (
+    inspect.workspaceFolderValue !== undefined ||
+    inspect.workspaceValue !== undefined ||
+    inspect.globalValue !== undefined
+  );
+}
+
+export function getChainsentryConfiguration(
+  scope?: vscode.ConfigurationScope,
+): vscode.WorkspaceConfiguration {
+  return vscode.workspace.getConfiguration(CONFIG_SECTION, scope);
+}
+
+function getLegacyConfiguration(
+  scope?: vscode.ConfigurationScope,
+): vscode.WorkspaceConfiguration {
+  return vscode.workspace.getConfiguration(LEGACY_CONFIG_SECTION, scope);
+}
+
+export function getChainsentrySetting<T>(
+  key: string,
+  defaultValue: T,
+  scope?: vscode.ConfigurationScope,
+): T {
+  const config = getChainsentryConfiguration(scope);
+  const inspected = config.inspect<T>(key);
+  if (hasUserValue(inspected)) {
+    return config.get<T>(key, defaultValue);
+  }
+  const legacy = getLegacyConfiguration(scope);
+  const legacyInspect = legacy.inspect<T>(key);
+  if (hasUserValue(legacyInspect)) {
+    return legacy.get<T>(key, defaultValue);
+  }
+  return config.get<T>(key, defaultValue);
 }
 
 export function getStoredLabelConfig(): StoredLabelConfig {
@@ -149,29 +199,34 @@ export async function ensureFileExistsOrError(
 }
 
 export function getProjectPaths(folder: vscode.WorkspaceFolder): ProjectPaths {
-  const config = vscode.workspace.getConfiguration("patchflow");
   const projectPath = folder.uri.fsPath;
   const caseId = getWorkspaceCaseId(folder);
+  const scope = folder.uri;
   const outputRoot = resolvePath(
     projectPath,
-    config.get<string>("outputRoot", "patchflow_artifacts") ??
+    getChainsentrySetting<string>(
+      "outputRoot",
       "patchflow_artifacts",
+      scope,
+    ) ?? "patchflow_artifacts",
   );
 
   const cpgDir = resolvePath(
     projectPath,
-    config.get<string>(
+    getChainsentrySetting<string>(
       "defaultOutputDir",
       path.join("patchflow_artifacts", "cpg"),
+      scope,
     ) ?? path.join("patchflow_artifacts", "cpg"),
   );
   const cpgPath = path.join(cpgDir, `${caseId}.bin.zip`);
 
   const apiDir = resolvePath(
     projectPath,
-    config.get<string>(
+    getChainsentrySetting<string>(
       "defaultApiOutputDir",
       path.join("patchflow_artifacts", "api_json"),
+      scope,
     ) ?? path.join("patchflow_artifacts", "api_json"),
   );
   const apiPath = path.join(apiDir, `${caseId}.json`);
@@ -179,27 +234,30 @@ export function getProjectPaths(folder: vscode.WorkspaceFolder): ProjectPaths {
 
   const labelsDir = resolvePath(
     projectPath,
-    config.get<string>(
+    getChainsentrySetting<string>(
       "labelOutputDir",
       path.join("patchflow_artifacts", "labels"),
+      scope,
     ) ?? path.join("patchflow_artifacts", "labels"),
   );
   const labelsPath = path.join(labelsDir, `${caseId}_labels.json`);
 
   const queryDir = resolvePath(
     projectPath,
-    config.get<string>(
+    getChainsentrySetting<string>(
       "queryOutputDir",
       path.join("patchflow_artifacts", "queries"),
+      scope,
     ) ?? path.join("patchflow_artifacts", "queries"),
   );
   const queryPath = path.join(queryDir, `${caseId}.sc`);
 
   const flowDir = resolvePath(
     projectPath,
-    config.get<string>(
+    getChainsentrySetting<string>(
       "flowOutputDir",
       path.join("patchflow_artifacts", "flows"),
+      scope,
     ) ?? path.join("patchflow_artifacts", "flows"),
   );
   const flowPath = path.join(flowDir, `${caseId}_flows.json`);
@@ -207,9 +265,10 @@ export function getProjectPaths(folder: vscode.WorkspaceFolder): ProjectPaths {
 
   const flowAnalysisDir = resolvePath(
     projectPath,
-    config.get<string>(
+    getChainsentrySetting<string>(
       "flowAnalysisOutputDir",
       path.join("patchflow_artifacts", "flow_label"),
+      scope,
     ) ?? path.join("patchflow_artifacts", "flow_label"),
   );
   const flowAnalysisPath = path.join(

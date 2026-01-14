@@ -18,6 +18,7 @@ import {
   attachTreeProvider,
   attachRiskTreeProvider,
   showFlowDetailCommand,
+  restorePreviousEditorCommand,
 } from "../adapters/commands";
 import { PatchflowTreeProvider } from "../views/workflowTree";
 import { FlowReviewTreeProvider } from "../views/flowReviewTree";
@@ -84,6 +85,10 @@ export function registerCommands(
     vscode.commands.registerCommand(
       "patchflow.showFlowDetail",
       showFlowDetailCommand,
+    ),
+    vscode.commands.registerCommand(
+      "patchflow.restorePreviousLocation",
+      restorePreviousEditorCommand,
     ),
   );
 }

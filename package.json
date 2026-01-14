@@ -99,7 +99,7 @@
         },
         {
           "id": "patchflowConfig",
-          "name": "LLM Config",
+          "name": "Agent Pipeline Settings",
           "type": "webview",
           "icon": "resources/config.svg"
         },
@@ -111,115 +111,115 @@
       ]
     },
     "configuration": {
-      "title": "Patchflow",
+      "title": "ChainSentry",
       "properties": {
-        "patchflow.locale": {
+        "chainsentry.locale": {
           "type": "string",
           "enum": ["auto", "zh", "en"],
           "default": "auto",
           "markdownDescription": "Preferred language for ChainSentry UI (auto-detect, Chinese, English)."
         },
-        "patchflow.joernBinary": {
+        "chainsentry.joernBinary": {
           "type": "string",
           "default": "joern-parse",
           "description": "Path to the joern executable (joern-parse) already installed on your system."
         },
-        "patchflow.joernCli": {
+        "chainsentry.joernCli": {
           "type": "string",
           "default": "joern",
           "description": "Path to the joern CLI (used for running --script commands such as export_api.sc)."
         },
-        "patchflow.pythonBinary": {
+        "chainsentry.pythonBinary": {
           "type": "string",
           "default": "python3",
           "description": "Python interpreter used to run scripts like clean_api_json.py."
         },
-        "patchflow.defaultOutputDir": {
+        "chainsentry.defaultOutputDir": {
           "type": "string",
           "default": "patchflow_artifacts/cpg",
           "description": "Relative or absolute directory for storing generated CPG archives. Defaults under patchflow_artifacts."
         },
-        "patchflow.defaultApiOutputDir": {
+        "chainsentry.defaultApiOutputDir": {
           "type": "string",
           "default": "patchflow_artifacts/api_json",
           "description": "Relative or absolute directory for storing exported API JSON files."
         },
-        "patchflow.labelOutputDir": {
+        "chainsentry.labelOutputDir": {
           "type": "string",
           "default": "patchflow_artifacts/labels",
           "description": "Relative or absolute directory for storing labeled API JSON files."
         },
-        "patchflow.queryOutputDir": {
+        "chainsentry.queryOutputDir": {
           "type": "string",
           "default": "patchflow_artifacts/queries",
           "description": "Relative or absolute directory for storing generated Joern query scripts."
         },
-        "patchflow.queryTemplatePath": {
+        "chainsentry.queryTemplatePath": {
           "type": "string",
           "default": "queries/TEMPLATE.sc",
           "description": "Relative or absolute path to the Joern query template used for generation."
         },
-        "patchflow.flowOutputDir": {
+        "chainsentry.flowOutputDir": {
           "type": "string",
           "default": "patchflow_artifacts/flows",
           "description": "Relative or absolute directory for storing flow extraction JSON outputs."
         },
-        "patchflow.flowAnalysisOutputDir": {
+        "chainsentry.flowAnalysisOutputDir": {
           "type": "string",
           "default": "patchflow_artifacts/flow_label",
           "description": "Relative or absolute directory for storing LLM flow analysis results."
         },
-        "patchflow.flowAnalysisMaxConcurrency": {
+        "chainsentry.flowAnalysisMaxConcurrency": {
           "type": "number",
           "default": 10,
           "description": "Maximum concurrent LLM requests when analyzing flows."
         },
-        "patchflow.flowAnalysisMaxRetries": {
+        "chainsentry.flowAnalysisMaxRetries": {
           "type": "number",
           "default": 3,
           "description": "Retry attempts per flow when LLM calls fail."
         },
-        "patchflow.flowAnalysisRequestTimeoutMs": {
+        "chainsentry.flowAnalysisRequestTimeoutMs": {
           "type": "number",
           "default": 180000,
           "description": "Maximum duration in milliseconds before a flow analysis LLM request is aborted."
         },
-        "patchflow.outputRoot": {
+        "chainsentry.outputRoot": {
           "type": "string",
           "default": "patchflow_artifacts",
           "description": "Root folder (relative or absolute) where all ChainSentry intermediate artifacts are written."
         },
-        "patchflow.labelApiBase": {
+        "chainsentry.labelApiBase": {
           "type": "string",
           "default": "https://openrouter.ai/api/v1",
           "description": "Default base URL for the LLM classification API."
         },
-        "patchflow.labelApiKey": {
+        "chainsentry.labelApiKey": {
           "type": "string",
           "default": "",
           "description": "Default API key for the LLM classification API."
         },
-        "patchflow.labelMaxConcurrency": {
+        "chainsentry.labelMaxConcurrency": {
           "type": "number",
           "default": 30,
           "description": "Maximum number of concurrent LLM requests when labeling methods."
         },
-        "patchflow.labelMaxRetries": {
+        "chainsentry.labelMaxRetries": {
           "type": "number",
           "default": 3,
           "description": "Retry attempts per method when labeling fails or times out."
         },
-        "patchflow.labelRequestTimeoutMs": {
+        "chainsentry.labelRequestTimeoutMs": {
           "type": "number",
           "default": 60000,
           "description": "Maximum duration in milliseconds before a method labeling request is aborted."
         },
-        "patchflow.labelMockMode": {
+        "chainsentry.labelMockMode": {
           "type": "boolean",
           "default": false,
           "description": "Enable deterministic mock outputs for the labeling command (no API calls)."
         },
-        "patchflow.joernArgs": {
+        "chainsentry.joernArgs": {
           "type": "array",
           "items": {
             "type": "string"

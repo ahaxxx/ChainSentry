@@ -33,9 +33,53 @@ const LOG_PREFIX = `[${BRAND_NAME}]`;
 
 let treeProviderInstance: PatchflowTreeProvider | undefined;
 let riskTreeProviderInstance: FlowReviewTreeProvider | undefined;
+let flowNodeHighlightDecoration: vscode.TextEditorDecorationType | undefined;
+let previousEditorState:
+  | {
+      documentUri: vscode.Uri;
+      selection: vscode.Selection;
+      viewColumn?: vscode.ViewColumn;
+    }
+  | undefined;
 
 export function attachTreeProvider(provider: PatchflowTreeProvider): void {
   treeProviderInstance = provider;
+}
+
+export async function restorePreviousEditorCommand(): Promise<void> {
+  if (!previousEditorState) {
+    vscode.window.showInformationMessage(
+      localize("没有可恢复的跳转位置。", "No previous location to restore."),
+    );
+    return;
+  }
+  try {
+    const document = await vscode.workspace.openTextDocument(
+      previousEditorState.documentUri,
+    );
+    const editor = await vscode.window.showTextDocument(document, {
+      preview: false,
+      viewColumn: previousEditorState.viewColumn,
+    });
+    editor.selection = previousEditorState.selection;
+    editor.revealRange(
+      previousEditorState.selection,
+      vscode.TextEditorRevealType.InCenterIfOutsideViewport,
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : localize("未知错误，查看输出面板了解详情。", "Unknown error, see output channel.");
+    vscode.window.showErrorMessage(
+      localize("无法恢复到原位置：{msg}", "Unable to return to previous location: {msg}").replace(
+        "{msg}",
+        message,
+      ),
+    );
+  } finally {
+    previousEditorState = undefined;
+  }
 }
 
 export function showFlowDetailCommand(flow?: FlowWithNote): void {
@@ -60,6 +104,19 @@ function refreshTreeView() {
 
 function refreshRiskTreeView() {
   riskTreeProviderInstance?.refresh();
+}
+
+function ensureFlowNodeDecoration(): vscode.TextEditorDecorationType {
+  if (!flowNodeHighlightDecoration) {
+    flowNodeHighlightDecoration = vscode.window.createTextEditorDecorationType({
+      isWholeLine: true,
+      backgroundColor: new vscode.ThemeColor("editor.wordHighlightStrongBackground"),
+      borderWidth: "0 0 0 3px",
+      borderStyle: "solid",
+      borderColor: new vscode.ThemeColor("editorCursor.foreground"),
+    });
+  }
+  return flowNodeHighlightDecoration;
 }
 
 function updateFlowNote(flowId: string, note: string | undefined) {
@@ -95,14 +152,31 @@ export async function openFlowLocationCommand(
     return;
   }
   try {
+    const active = vscode.window.activeTextEditor;
+    if (active) {
+      previousEditorState = {
+        documentUri: active.document.uri,
+        selection: active.selection,
+        viewColumn: active.viewColumn ?? vscode.ViewColumn.Active,
+      };
+    }
     const document = await vscode.workspace.openTextDocument(absolutePath);
     const editor = await vscode.window.showTextDocument(document, {
       preview: true,
     });
-    const line = Math.max(0, Math.floor((node.line ?? 1) - 1));
-    const range = new vscode.Range(line, 0, line, 0);
-    editor.selection = new vscode.Selection(range.start, range.end);
-    editor.revealRange(range, vscode.TextEditorRevealType.InCenter);
+    const lineIndex = Math.max(0, Math.floor((node.line ?? 1) - 1));
+    const lineRange = document.lineAt(lineIndex).range;
+    const highlightType = ensureFlowNodeDecoration();
+    editor.selection = new vscode.Selection(lineRange.start, lineRange.start);
+    editor.revealRange(lineRange, vscode.TextEditorRevealType.InCenter);
+    editor.setDecorations(highlightType, [lineRange]);
+    setTimeout(() => {
+      try {
+        editor.setDecorations(highlightType, []);
+      } catch {
+        // ignore, editor may be disposed
+      }
+    }, 2500);
   } catch (error) {
     const message =
       error instanceof Error

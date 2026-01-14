@@ -128,6 +128,7 @@ export class FlowDetailPanel {
     const pathGraphScript = FlowDetailPanel.renderPathGraphScript(
       nonce,
       pathNodeList,
+      flow.flowId,
     );
 
     return `<!DOCTYPE html>
@@ -508,6 +509,7 @@ export class FlowDetailPanel {
   private static renderPathGraphScript(
     nonce: string,
     nodes: FlowPathNode[],
+    flowId?: string,
   ): string {
     const unknown = localize("(未知代码)", "(unknown code)");
     const serialized = nodes.map((node, index) => ({
@@ -523,6 +525,25 @@ export class FlowDetailPanel {
     };
     return `<script nonce="${nonce}">
       const vscode = acquireVsCodeApi();
+      const FLOW_ID = ${JSON.stringify(flowId ?? null)};
+      const savedState = (typeof vscode.getState === 'function' && vscode.getState()) || {};
+      const initialScroll =
+        savedState && savedState.flowId === FLOW_ID ? savedState.scrollTop ?? 0 : 0;
+      window.addEventListener('load', () => {
+        if (typeof initialScroll === 'number' && initialScroll > 0) {
+          window.scrollTo(0, initialScroll);
+        }
+      });
+      const persistScroll = () => {
+        if (typeof vscode.setState === 'function') {
+          vscode.setState({ flowId: FLOW_ID, scrollTop: window.scrollY });
+        }
+      };
+      window.addEventListener('scroll', () => {
+        persistScroll();
+      });
+      window.addEventListener('beforeunload', persistScroll);
+
       const PATH_NODES = ${toWebviewJson(serialized)};
       const PATH_LABELS = ${toWebviewJson(labels)};
       const graphRoot = document.getElementById("path-graph");
