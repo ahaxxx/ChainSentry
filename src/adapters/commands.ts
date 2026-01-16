@@ -41,6 +41,7 @@ let previousEditorState:
       viewColumn?: vscode.ViewColumn;
     }
   | undefined;
+let flowJumpColumn: vscode.ViewColumn | undefined;
 
 export function attachTreeProvider(provider: PatchflowTreeProvider): void {
   treeProviderInstance = provider;
@@ -161,9 +162,20 @@ export async function openFlowLocationCommand(
       };
     }
     const document = await vscode.workspace.openTextDocument(absolutePath);
+    const visibleColumns = new Set(
+      vscode.window.visibleTextEditors
+        .map((editor) => editor.viewColumn)
+        .filter((column): column is vscode.ViewColumn => typeof column !== "undefined"),
+    );
+    const targetColumn =
+      flowJumpColumn && visibleColumns.has(flowJumpColumn)
+        ? flowJumpColumn
+        : vscode.ViewColumn.Beside;
     const editor = await vscode.window.showTextDocument(document, {
       preview: true,
+      viewColumn: targetColumn,
     });
+    flowJumpColumn = editor.viewColumn ?? targetColumn;
     const lineIndex = Math.max(0, Math.floor((node.line ?? 1) - 1));
     const lineRange = document.lineAt(lineIndex).range;
     const highlightType = ensureFlowNodeDecoration();
